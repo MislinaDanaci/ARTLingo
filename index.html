@@ -269,6 +269,20 @@
             cursor: pointer;
         }
 
+        .comment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 5px; }
+        .act-btn { background: none; border: none; color: var(--ink-muted); font-family: inherit; font-size: 0.72rem; cursor: pointer; padding: 0; }
+        .act-btn:hover { color: var(--accent); }
+        .reply-quote { border-left: 3px solid var(--accent); background: rgba(47, 93, 80, 0.07); border-radius: 8px; padding: 4px 8px; margin-bottom: 6px; font-size: 0.76rem; color: var(--ink-muted); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .reply-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; background: rgba(47, 93, 80, 0.07); border-left: 3px solid var(--accent); border-radius: 8px; padding: 5px 10px; margin-bottom: 8px; font-size: 0.78rem; color: var(--ink-muted); }
+        .reply-bar.show { display: flex; }
+        .reply-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .edit-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+        .edit-input { flex: 1; min-width: 0; border: 1px solid var(--accent); border-radius: 12px; padding: 6px 10px; font-family: inherit; font-size: 0.88rem; outline: none; }
+        .edited-tag { font-style: italic; font-size: 0.72rem; color: var(--ink-muted); }
+        .card-tools { padding: 0 18px 12px; }
+        .bubble-flash { animation: flashBg 1.3s ease; }
+        @keyframes flashBg { from { background: #FFF3C4; } }
+
         .fab {
             position: fixed;
             right: 20px;
@@ -541,7 +555,7 @@
         const SUPABASE_KEY = 'sb_publishable_ZzCWlSItbgyjmRJt7D05-Q_ufSRzlDR';
         // ==========================================
 
-        const APP_VERSION = 'v3 · 20.12.2026';
+        const APP_VERSION = 'v4 · 20.12.2026';
 
         // ---------- Güvenli localStorage ----------
         function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -594,7 +608,20 @@
                 err_compress: 'Fotoğraf hazırlanamadı. Başka bir fotoğraf dene.',
                 music_listen: '🎵 Şarkıyı Dinle ↗',
                 default_alt: 'Paylaşılan anı',
-                big_view: 'Büyük görünüm'
+                big_view: 'Büyük görünüm',
+                translate: 'Çevir',
+                translating: 'Çevriliyor...',
+                show_original: 'Orijinali göster',
+                err_translate: 'Çeviri yapılamadı. Biraz sonra tekrar dene.',
+                same_lang: 'Bu metin zaten seçili dilde.',
+                reply: 'Yanıtla',
+                edit: 'Düzenle',
+                cancel: 'İptal',
+                edited: '(düzenlendi)',
+                replying_to: 'Yanıtlanıyor:',
+                deleted_comment: 'Silinmiş yorum',
+                err_edit: 'Yorum düzenlenemedi: ',
+                err_sql: 'Veritabanı güncellemesi eksik. Supabase panelinde SQL Editor bölümünde yeni SQL komutunu çalıştır.'
             },
             az: {
                 app_title: 'Sənin Üçün Kiçik Bir Qalereya',
@@ -641,7 +668,20 @@
                 err_compress: 'Şəkil hazırlanmadı. Başqa şəkil yoxla.',
                 music_listen: '🎵 Mahnıya qulaq as ↗',
                 default_alt: 'Paylaşılan xatirə',
-                big_view: 'Böyük görünüş'
+                big_view: 'Böyük görünüş',
+                translate: 'Tərcümə et',
+                translating: 'Tərcümə olunur...',
+                show_original: 'Orijinalı göstər',
+                err_translate: 'Tərcümə alınmadı. Bir az sonra yenidən cəhd et.',
+                same_lang: 'Bu mətn artıq seçilmiş dildədir.',
+                reply: 'Cavab ver',
+                edit: 'Redaktə et',
+                cancel: 'Ləğv et',
+                edited: '(redaktə edilib)',
+                replying_to: 'Cavab verilir:',
+                deleted_comment: 'Silinmiş şərh',
+                err_edit: 'Şərh redaktə edilmədi: ',
+                err_sql: 'Verilənlər bazası yenilənməyib. Supabase panelində SQL Editor bölməsində yeni SQL əmrini işə sal.'
             },
             en: {
                 app_title: 'A Little Gallery For You',
@@ -688,7 +728,20 @@
                 err_compress: 'Could not prepare the photo. Try another one.',
                 music_listen: '🎵 Listen to the song ↗',
                 default_alt: 'Shared memory',
-                big_view: 'Full view'
+                big_view: 'Full view',
+                translate: 'Translate',
+                translating: 'Translating...',
+                show_original: 'Show original',
+                err_translate: 'Could not translate. Try again in a moment.',
+                same_lang: 'This text is already in the selected language.',
+                reply: 'Reply',
+                edit: 'Edit',
+                cancel: 'Cancel',
+                edited: '(edited)',
+                replying_to: 'Replying to:',
+                deleted_comment: 'Deleted comment',
+                err_edit: 'Could not edit the comment: ',
+                err_sql: 'The database update is missing. Run the new SQL command in the SQL Editor in your Supabase dashboard.'
             }
         };
         const LOCALES = { tr: 'tr-TR', az: 'az-AZ', en: 'en-GB' };
@@ -724,6 +777,7 @@
         function friendlyError(err) {
             const msg = (err && err.message) ? err.message : String(err);
             if (/failed to fetch|networkerror|load failed/i.test(msg)) return t('err_network');
+            if (/(edited_at|reply_to)/i.test(msg) && /(column|schema cache)/i.test(msg)) return t('err_sql');
             return msg;
         }
 
@@ -756,6 +810,10 @@
         let connState = 'connecting';
         let channel = null;
         let hasSubscribedOnce = false;
+        const commentsById = new Map();
+        const postsById = new Map();
+        const replyState = {};
+        const trCache = new Map();
 
         // ---------- Bağlantı göstergesi ----------
         function setConn(state) {
@@ -826,17 +884,43 @@
             return m ? decodeURIComponent(m[1]) : '';
         }
 
+        function truncate(str, n) {
+            str = String(str || '');
+            return str.length > n ? str.slice(0, n - 1) + '…' : str;
+        }
+
+        function replyQuoteHtml(c) {
+            if (!c.reply_to) return '';
+            const p = commentsById.get(c.reply_to);
+            const label = p
+                ? '<b>' + escapeHtml(p.sender) + '</b>: ' + escapeHtml(truncate(p.message, 70))
+                : escapeHtml(t('deleted_comment'));
+            return '<div class="reply-quote" data-goto-comment="' + escapeHtml(c.reply_to) + '">↩ ' + label + '</div>';
+        }
+
         function renderCommentHtml(c) {
+            commentsById.set(c.id, c);
             const isMine = currentUser && c.sender === currentUser;
-            return '<div class="comment-bubble' + (isMine ? ' mine' : '') + '" id="comment-' + escapeHtml(c.id) + '">' +
+            const id = escapeHtml(c.id);
+            return '<div class="comment-bubble' + (isMine ? ' mine' : '') + '" id="comment-' + id + '">' +
                 '<div class="comment-top"><span class="comment-sender">' + escapeHtml(c.sender) + '</span>' +
-                '<span>' + escapeHtml(formatDate(c.created_at)) +
-                (isMine ? ' <button type="button" class="del-btn" data-del-comment="' + escapeHtml(c.id) + '" title="' + escapeHtml(t('del')) + '">✕</button>' : '') +
-                '</span></div>' +
-                '<div>' + escapeHtml(c.message) + '</div></div>';
+                '<span>' + escapeHtml(formatDate(c.created_at)) + '</span></div>' +
+                replyQuoteHtml(c) +
+                '<div class="comment-msg">' + escapeHtml(c.message) + '</div>' +
+                '<div class="comment-actions">' +
+                '<button type="button" class="act-btn" data-reply="' + id + '">↩ ' + escapeHtml(t('reply')) + '</button>' +
+                '<button type="button" class="act-btn" data-tr-comment="' + id + '">🌐 ' + escapeHtml(t('translate')) + '</button>' +
+                (isMine
+                    ? '<button type="button" class="act-btn" data-edit-comment="' + id + '">✏️ ' + escapeHtml(t('edit')) + '</button>' +
+                      '<button type="button" class="act-btn" data-del-comment="' + id + '">🗑 ' + escapeHtml(t('del')) + '</button>'
+                    : '') +
+                (c.edited_at ? '<span class="edited-tag">' + escapeHtml(t('edited')) + '</span>' : '') +
+                '</div></div>';
         }
 
         function renderPostCard(post, comments) {
+            postsById.set(post.id, post);
+            (comments || []).forEach((c) => commentsById.set(c.id, c));
             const sorted = [...(comments || [])].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
             const isMine = currentUser && post.added_by === currentUser;
             const imgBlock = post.image_url
@@ -855,8 +939,12 @@
                 (post.note ? '<p class="card-note">' + escapeHtml(post.note) + '</p>' : '') +
                 buildMusicEmbed(post.music_url) +
                 '</div>' +
+                ((post.title || post.note)
+                    ? '<div class="card-tools"><button type="button" class="act-btn" data-tr-post="' + escapeHtml(post.id) + '">🌐 ' + escapeHtml(t('translate')) + '</button></div>'
+                    : '') +
                 '<div class="comments-section"><div class="comments-header">' + escapeHtml(t('comments_h')) + '</div>' +
                 '<div class="comments-list" id="comments-' + escapeHtml(post.id) + '">' + sorted.map(renderCommentHtml).join('') + '</div>' +
+                '<div class="reply-bar" id="replybar-' + escapeHtml(post.id) + '"></div>' +
                 '<form class="comment-form" data-post-id="' + escapeHtml(post.id) + '">' +
                 '<input class="comment-input" type="text" id="input-' + escapeHtml(post.id) + '" placeholder="' + escapeHtml(t('comment_ph')) + '" required />' +
                 '<button class="comment-send" type="submit">' + escapeHtml(t('send')) + '</button></form></div>' +
@@ -890,6 +978,9 @@
                 if (error) throw error;
 
                 if (!posts || posts.length === 0) { renderEmpty(); return; }
+                commentsById.clear();
+                postsById.clear();
+                Object.keys(replyState).forEach((k) => delete replyState[k]);
                 $('feed').innerHTML = posts.map((p) => renderPostCard(p, p.comments || [])).join('');
             } catch (err) {
                 renderError(friendlyError(err));
@@ -996,20 +1087,245 @@
             const text = input.value.trim();
             if (!text) return;
 
+            const payload = { post_id: postId, sender: currentUser, message: text };
+            if (replyState[postId]) payload.reply_to = replyState[postId];
+
             input.value = '';
 
-            const { data: inserted, error } = await db
-                .from('comments')
-                .insert({ post_id: postId, sender: currentUser, message: text })
-                .select()
-                .single();
+            const { data: inserted, error } = await db.from('comments').insert(payload).select().single();
 
             if (error) {
                 input.value = text; // yazılan metin kaybolmasın
                 alert(t('err_comment') + friendlyError(error));
                 return;
             }
+            clearReply(postId);
             appendCommentIfNew(inserted);
+        }
+
+        // ---------- Yanıtla ----------
+        function startReply(commentId) {
+            const c = commentsById.get(commentId);
+            if (!c) return;
+            replyState[c.post_id] = commentId;
+            const bar = $('replybar-' + c.post_id);
+            if (!bar) return;
+            bar.innerHTML = '<span>↩ ' + escapeHtml(t('replying_to')) + ' <b>' + escapeHtml(c.sender) + '</b>: ' +
+                escapeHtml(truncate(c.message, 50)) + '</span>' +
+                '<button type="button" class="del-btn" data-cancel-reply="' + escapeHtml(c.post_id) + '">✕</button>';
+            bar.classList.add('show');
+            const inp = $('input-' + c.post_id);
+            if (inp) inp.focus();
+        }
+
+        function clearReply(postId) {
+            delete replyState[postId];
+            const bar = $('replybar-' + postId);
+            if (bar) { bar.classList.remove('show'); bar.innerHTML = ''; }
+        }
+
+        function gotoComment(id) {
+            const el = $('comment-' + id);
+            if (!el) return;
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('bubble-flash');
+            setTimeout(() => el.classList.remove('bubble-flash'), 1400);
+        }
+
+        // ---------- Yorum düzenleme ----------
+        function startEdit(id) {
+            const c = commentsById.get(id);
+            const el = $('comment-' + id);
+            if (!c || !el) return;
+            const msg = el.querySelector('.comment-msg');
+            const actions = el.querySelector('.comment-actions');
+            msg.innerHTML = '<div class="edit-row">' +
+                '<input class="edit-input" type="text" value="' + escapeHtml(c.message) + '" data-edit-input="' + escapeHtml(id) + '" />' +
+                '<button type="button" class="comment-send" style="min-height:32px" data-edit-save="' + escapeHtml(id) + '">' + escapeHtml(t('save')) + '</button>' +
+                '<button type="button" class="act-btn" data-edit-cancel="' + escapeHtml(id) + '">' + escapeHtml(t('cancel')) + '</button></div>';
+            actions.style.display = 'none';
+            const inp = msg.querySelector('input');
+            inp.focus();
+            inp.setSelectionRange(inp.value.length, inp.value.length);
+        }
+
+        function cancelEdit(id) {
+            const c = commentsById.get(id);
+            const el = $('comment-' + id);
+            if (el && c) el.outerHTML = renderCommentHtml(c);
+        }
+
+        async function saveEdit(id) {
+            const el = $('comment-' + id);
+            const inp = el && el.querySelector('[data-edit-input]');
+            if (!inp) return;
+            const text = inp.value.trim();
+            const c = commentsById.get(id);
+            if (!text) return;
+            if (c && text === c.message) { cancelEdit(id); return; }
+
+            const { data, error } = await db
+                .from('comments')
+                .update({ message: text, edited_at: new Date().toISOString() })
+                .eq('id', id)
+                .select();
+
+            if (error || !data || data.length === 0) {
+                alert(t('err_edit') + (error ? friendlyError(error) : '—'));
+                return;
+            }
+            upsertComment(data[0]);
+        }
+
+        function refreshReplies(parentId) {
+            commentsById.forEach((ch) => {
+                if (ch.reply_to === parentId) {
+                    const el = $('comment-' + ch.id);
+                    if (el) el.outerHTML = renderCommentHtml(ch);
+                }
+            });
+        }
+
+        function upsertComment(c) {
+            const el = $('comment-' + c.id);
+            if (!el) { appendCommentIfNew(c); return; }
+            el.outerHTML = renderCommentHtml(c);
+            refreshReplies(c.id);
+        }
+
+        // ---------- Çeviri ----------
+        function hashStr(str) {
+            let h = 0;
+            for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+            return h;
+        }
+
+        function chunkText(text, max) {
+            const parts = text.split(/(?<=[.!?\n])\s+/);
+            const chunks = [];
+            let cur = '';
+            parts.forEach((p) => {
+                while (p.length > max) { chunks.push(p.slice(0, max)); p = p.slice(max); }
+                if ((cur + ' ' + p).length > max) { if (cur) chunks.push(cur); cur = p; }
+                else { cur = cur ? cur + ' ' + p : p; }
+            });
+            if (cur) chunks.push(cur);
+            return chunks;
+        }
+
+        async function translateGoogle(text, target) {
+            const res = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + target + '&dt=t', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                body: 'q=' + encodeURIComponent(text)
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            return { text: data[0].map((x) => x[0]).join(''), src: data[2] || '' };
+        }
+
+        async function translateMyMemory(text, target) {
+            const out = [];
+            for (const ch of chunkText(text, 450)) {
+                const res = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(ch) + '&langpair=autodetect|' + target);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                if (String(data.responseStatus) !== '200') throw new Error('translate');
+                out.push(data.responseData.translatedText);
+            }
+            return { text: out.join(' '), src: '' };
+        }
+
+        async function translateText(text) {
+            const key = 'tr:' + lang + ':' + hashStr(text) + ':' + text.length;
+            if (trCache.has(key)) return trCache.get(key);
+            const stored = lsGet(key);
+            if (stored) {
+                try { const o = JSON.parse(stored); trCache.set(key, o); return o; } catch (x) { /* yok say */ }
+            }
+            let result;
+            try { result = await translateGoogle(text, lang); }
+            catch (e) { result = await translateMyMemory(text, lang); }
+            trCache.set(key, result);
+            lsSet(key, JSON.stringify(result));
+            return result;
+        }
+
+        function isSameLang(r) {
+            return r && r.src && r.src.split('-')[0].toLowerCase() === lang;
+        }
+
+        async function togglePostTranslation(id, btn) {
+            const art = $('post-' + id);
+            const post = postsById.get(id);
+            if (!art || !post) return;
+            const titleEl = art.querySelector('.card-title');
+            const noteEl = art.querySelector('.card-note');
+
+            if (art.dataset.tr === '1') {
+                if (titleEl) titleEl.textContent = post.title || '';
+                if (noteEl) noteEl.textContent = post.note || '';
+                art.dataset.tr = '';
+                btn.textContent = '🌐 ' + t('translate');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '🌐 ' + t('translating');
+            try {
+                const [tt, nn] = await Promise.all([
+                    post.title ? translateText(post.title) : Promise.resolve(null),
+                    post.note ? translateText(post.note) : Promise.resolve(null)
+                ]);
+                if ((tt && isSameLang(tt)) || (nn && isSameLang(nn))) {
+                    alert(t('same_lang'));
+                    btn.textContent = '🌐 ' + t('translate');
+                } else {
+                    if (titleEl && tt) titleEl.textContent = tt.text;
+                    if (noteEl && nn) noteEl.textContent = nn.text;
+                    art.dataset.tr = '1';
+                    btn.textContent = '🌐 ' + t('show_original');
+                }
+            } catch (err) {
+                alert(t('err_translate'));
+                btn.textContent = '🌐 ' + t('translate');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function toggleCommentTranslation(id, btn) {
+            const el = $('comment-' + id);
+            const c = commentsById.get(id);
+            if (!el || !c) return;
+            const msgEl = el.querySelector('.comment-msg');
+            if (!msgEl || el.querySelector('[data-edit-input]')) return;
+
+            if (el.dataset.tr === '1') {
+                msgEl.textContent = c.message;
+                el.dataset.tr = '';
+                btn.textContent = '🌐 ' + t('translate');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '🌐 ' + t('translating');
+            try {
+                const r = await translateText(c.message);
+                if (isSameLang(r)) {
+                    alert(t('same_lang'));
+                    btn.textContent = '🌐 ' + t('translate');
+                } else {
+                    msgEl.textContent = r.text;
+                    el.dataset.tr = '1';
+                    btn.textContent = '🌐 ' + t('show_original');
+                }
+            } catch (err) {
+                alert(t('err_translate'));
+                btn.textContent = '🌐 ' + t('translate');
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         // ---------- Silme ----------
@@ -1045,6 +1361,8 @@
         function removeCommentFromDom(id) {
             const el = $('comment-' + id);
             if (el) el.remove();
+            commentsById.delete(id);
+            refreshReplies(id);
         }
 
         // ---------- Canlı ekleme ----------
@@ -1071,6 +1389,7 @@
                 .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments' }, (p) => appendCommentIfNew(p.new))
                 .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'posts' }, (p) => { if (p.old && p.old.id) removePostFromDom(p.old.id); })
                 .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'comments' }, (p) => { if (p.old && p.old.id) removeCommentFromDom(p.old.id); })
+                .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'comments' }, (p) => upsertComment(p.new))
                 .subscribe((status) => {
                     if (status === 'SUBSCRIBED') {
                         setConn('on');
@@ -1091,12 +1410,35 @@
             if (dp) { deletePost(dp.dataset.delPost); return; }
             const dc = e.target.closest('[data-del-comment]');
             if (dc) { deleteComment(dc.dataset.delComment); return; }
+            const rp = e.target.closest('[data-reply]');
+            if (rp) { startReply(rp.dataset.reply); return; }
+            const ec = e.target.closest('[data-edit-comment]');
+            if (ec) { startEdit(ec.dataset.editComment); return; }
+            const es = e.target.closest('[data-edit-save]');
+            if (es) { saveEdit(es.dataset.editSave); return; }
+            const ex = e.target.closest('[data-edit-cancel]');
+            if (ex) { cancelEdit(ex.dataset.editCancel); return; }
+            const cr = e.target.closest('[data-cancel-reply]');
+            if (cr) { clearReply(cr.dataset.cancelReply); return; }
+            const tp = e.target.closest('[data-tr-post]');
+            if (tp) { togglePostTranslation(tp.dataset.trPost, tp); return; }
+            const tc = e.target.closest('[data-tr-comment]');
+            if (tc) { toggleCommentTranslation(tc.dataset.trComment, tc); return; }
+            const gq = e.target.closest('[data-goto-comment]');
+            if (gq) { gotoComment(gq.dataset.gotoComment); return; }
             if (e.target.closest('[data-retry]')) { loadAllPosts(); subscribeRealtime(); }
         });
 
         $('feed').addEventListener('submit', (e) => {
             const form = e.target.closest('form[data-post-id]');
             if (form) { e.preventDefault(); handleSendComment(form); }
+        });
+
+        $('feed').addEventListener('keydown', (e) => {
+            const inp = e.target.closest && e.target.closest('[data-edit-input]');
+            if (!inp) return;
+            if (e.key === 'Enter') { e.preventDefault(); saveEdit(inp.dataset.editInput); }
+            else if (e.key === 'Escape') { cancelEdit(inp.dataset.editInput); }
         });
 
         $('postForm').addEventListener('submit', handleCreatePost);
