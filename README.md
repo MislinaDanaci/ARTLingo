@@ -33,4 +33,3 @@ Gezilen müzelerden, sergilerden ve günlük hayattan yakalanan estetik anların
 1. Canlı bağlantıyı telefonda **Google Chrome** ile açın.
 2. Sağ üst köşedeki menüden (`⋮`) **Ana Ekrana Ekle** seçeneğine dokunun.
 3. Oluşan uygulama ikonu üzerinden tam ekran modunda kullanmaya başlayabilirsiniz.
-4.
