@@ -4,10 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#FAF7F2" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Senin İçin Küçük Bir Galeri</title>
     <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -26,18 +28,14 @@
             --radius: 20px;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg);
             color: var(--ink);
             line-height: 1.55;
-            padding-bottom: 96px;
+            padding-bottom: 110px;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -45,10 +43,11 @@
             position: sticky;
             top: 0;
             z-index: 20;
-            background: rgba(250, 247, 242, 0.9);
+            background: rgba(250, 247, 242, 0.92);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border);
             padding: 14px 18px;
+            padding-top: calc(14px + env(safe-area-inset-top));
         }
 
         .header-inner {
@@ -62,10 +61,9 @@
 
         .brand h1 {
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: 1.55rem;
+            font-size: 1.5rem;
             font-weight: 700;
             line-height: 1.15;
-            color: var(--ink);
         }
 
         .live-badge {
@@ -78,24 +76,40 @@
         }
 
         .live-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
+            width: 7px; height: 7px; border-radius: 50%;
             background: #38A169;
             box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.18);
         }
+        .live-dot.connecting { background: #D69E2E; box-shadow: 0 0 0 3px rgba(214, 158, 46, 0.2); }
+        .live-dot.off { background: #C05621; box-shadow: 0 0 0 3px rgba(192, 86, 33, 0.2); }
 
-        .user-pill {
+        .icon-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--ink-muted);
+            border-radius: 999px;
+            width: 24px; height: 24px;
+            font-size: 0.8rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .header-right { display: flex; align-items: center; gap: 8px; }
+
+        .user-pill, .lang-btn {
             background: var(--surface);
             border: 1px solid var(--border);
             color: var(--ink);
             padding: 6px 12px;
             border-radius: 999px;
+            font-family: inherit;
             font-size: 0.8rem;
             font-weight: 500;
             cursor: pointer;
             white-space: nowrap;
         }
+        .lang-btn { padding: 6px 10px; font-weight: 600; color: var(--accent); }
+        .user-pill { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 
         main {
             max-width: 560px;
@@ -114,13 +128,13 @@
             border-radius: var(--radius);
             color: var(--ink-muted);
         }
-
-            .empty-state h2 {
-                font-family: 'Cormorant Garamond', serif;
-                font-size: 1.5rem;
-                color: var(--ink);
-                margin-bottom: 6px;
-            }
+        .empty-state h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+        .empty-state button { margin-top: 14px; }
 
         .card {
             background: var(--surface);
@@ -130,27 +144,21 @@
             overflow: hidden;
             animation: fadeUp 0.35s ease;
         }
-
         @keyframes fadeUp {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .card-meta {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
             padding: 12px 16px;
             font-size: 0.8rem;
             color: var(--ink-muted);
         }
+        .card-meta .right { display: flex; align-items: center; gap: 10px; }
 
         .author-tag {
             font-weight: 600;
@@ -160,50 +168,32 @@
             border-radius: 999px;
         }
 
-        .card-img-wrap {
-            width: 100%;
-            background: var(--surface-soft);
-            cursor: zoom-in;
+        .del-btn {
+            background: none;
+            border: none;
+            color: var(--ink-muted);
+            font-size: 0.78rem;
+            cursor: pointer;
+            padding: 2px 4px;
+            opacity: 0.75;
         }
+        .del-btn:hover { color: #C05621; opacity: 1; }
 
-        .card-img {
-            width: 100%;
-            max-height: 460px;
-            object-fit: cover;
-            display: block;
-        }
+        .card-img-wrap { width: 100%; background: var(--surface-soft); cursor: zoom-in; }
+        .card-img { width: 100%; max-height: 460px; object-fit: cover; display: block; }
 
-        .card-body {
-            padding: 16px 18px 14px;
-        }
-
+        .card-body { padding: 16px 18px 14px; }
         .card-title {
             font-family: 'Cormorant Garamond', serif;
             font-size: 1.48rem;
             font-weight: 700;
             line-height: 1.25;
             margin-bottom: 6px;
-            color: var(--ink);
         }
+        .card-note { font-size: 0.94rem; color: #38332D; white-space: pre-line; }
 
-        .card-note {
-            font-size: 0.94rem;
-            color: #38332D;
-            white-space: pre-line;
-        }
-
-        .music-box {
-            margin-top: 14px;
-            border-radius: 14px;
-            overflow: hidden;
-        }
-
-            .music-box iframe {
-                display: block;
-                width: 100%;
-                border: 0;
-            }
-
+        .music-box { margin-top: 14px; border-radius: 14px; overflow: hidden; }
+        .music-box iframe { display: block; width: 100%; border: 0; }
         .music-link-btn {
             display: inline-block;
             padding: 9px 14px;
@@ -215,13 +205,7 @@
             font-weight: 600;
         }
 
-        /* Yorum / Sohbet Alanı */
-        .comments-section {
-            border-top: 1px solid var(--border);
-            background: #FCFBF8;
-            padding: 14px 16px;
-        }
-
+        .comments-section { border-top: 1px solid var(--border); background: #FCFBF8; padding: 14px 16px; }
         .comments-header {
             font-size: 0.78rem;
             font-weight: 600;
@@ -230,13 +214,7 @@
             color: var(--ink-muted);
             margin-bottom: 10px;
         }
-
-        .comments-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
+        .comments-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 
         .comment-bubble {
             background: var(--surface);
@@ -246,35 +224,28 @@
             font-size: 0.88rem;
             max-width: 90%;
             align-self: flex-start;
+            overflow-wrap: anywhere;
         }
-
-            .comment-bubble.mine {
-                background: rgba(47, 93, 80, 0.08);
-                border-color: rgba(47, 93, 80, 0.22);
-                align-self: flex-end;
-            }
-
+        .comment-bubble.mine {
+            background: rgba(47, 93, 80, 0.08);
+            border-color: rgba(47, 93, 80, 0.22);
+            align-self: flex-end;
+        }
         .comment-top {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             gap: 10px;
             font-size: 0.73rem;
             color: var(--ink-muted);
             margin-bottom: 2px;
         }
+        .comment-sender { font-weight: 600; color: var(--ink); }
 
-        .comment-sender {
-            font-weight: 600;
-            color: var(--ink);
-        }
-
-        .comment-form {
-            display: flex;
-            gap: 8px;
-        }
-
+        .comment-form { display: flex; gap: 8px; }
         .comment-input {
             flex: 1;
+            min-width: 0;
             border: 1px solid var(--border);
             background: var(--surface);
             border-radius: 999px;
@@ -284,24 +255,20 @@
             color: var(--ink);
             outline: none;
         }
-
-            .comment-input:focus {
-                border-color: var(--accent);
-            }
-
+        .comment-input:focus { border-color: var(--accent); }
         .comment-send {
             background: var(--accent);
             color: #fff;
             border: none;
             border-radius: 999px;
             padding: 0 16px;
+            min-height: 38px;
             font-family: inherit;
             font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
         }
 
-        /* Yüzen Ekle Butonu */
         .fab {
             position: fixed;
             right: 20px;
@@ -322,7 +289,13 @@
             gap: 8px;
         }
 
-        /* Modallar */
+        .version {
+            text-align: center;
+            font-size: 0.68rem;
+            color: #B3AA9B;
+            padding: 6px 0 0;
+        }
+
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -333,10 +306,7 @@
             align-items: flex-end;
             justify-content: center;
         }
-
-            .modal-backdrop.open {
-                display: flex;
-            }
+        .modal-backdrop.open { display: flex; }
 
         .modal-sheet {
             width: 100%;
@@ -350,81 +320,45 @@
         }
 
         @media (min-width: 600px) {
-            .modal-backdrop {
-                align-items: center;
-                padding: 16px;
-            }
-
-            .modal-sheet {
-                border-radius: 24px;
-            }
+            .modal-backdrop { align-items: center; padding: 16px; }
+            .modal-sheet { border-radius: 24px; }
         }
 
         @keyframes slideUp {
-            from {
-                transform: translateY(30px);
-                opacity: 0;
-            }
-
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
         }
 
-        .modal-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-            .modal-head h2 {
-                font-family: 'Cormorant Garamond', serif;
-                font-size: 1.5rem;
-            }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; }
+        .modal-head h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; line-height: 1.2; }
 
         .close-btn {
             background: var(--surface-soft);
             border: none;
-            width: 32px;
-            height: 32px;
+            width: 32px; height: 32px;
+            flex-shrink: 0;
             border-radius: 50%;
             font-size: 1.1rem;
             cursor: pointer;
             color: var(--ink);
         }
 
-        .field {
-            margin-bottom: 14px;
+        .field { margin-bottom: 14px; }
+        .field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--ink-muted); margin-bottom: 6px; }
+        .field input[type="text"],
+        .field input[type="url"],
+        .field textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 11px 14px;
+            font-family: inherit;
+            font-size: 0.94rem;
+            color: var(--ink);
+            background: var(--bg);
+            outline: none;
         }
-
-            .field label {
-                display: block;
-                font-size: 0.82rem;
-                font-weight: 600;
-                color: var(--ink-muted);
-                margin-bottom: 6px;
-            }
-
-            .field input[type="text"],
-            .field input[type="url"],
-            .field textarea {
-                width: 100%;
-                border: 1px solid var(--border);
-                border-radius: 14px;
-                padding: 11px 14px;
-                font-family: inherit;
-                font-size: 0.94rem;
-                color: var(--ink);
-                background: var(--bg);
-                outline: none;
-            }
-
-            .field textarea {
-                min-height: 90px;
-                resize: vertical;
-            }
+        .field textarea { min-height: 90px; resize: vertical; }
 
         .file-drop {
             border: 1.5px dashed var(--accent);
@@ -447,6 +381,13 @@
             display: none;
         }
 
+        .form-error {
+            color: #C05621;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            display: none;
+        }
+
         .primary-btn {
             width: 100%;
             padding: 14px;
@@ -460,19 +401,9 @@
             cursor: pointer;
             margin-top: 6px;
         }
+        .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-            .primary-btn:disabled {
-                opacity: 0.6;
-                cursor: not-allowed;
-            }
-
-        .role-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-
+        .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
         .role-btn {
             padding: 14px 10px;
             border: 1.5px solid var(--border);
@@ -484,12 +415,8 @@
             cursor: pointer;
             color: var(--ink);
         }
+        .role-btn:hover { border-color: var(--accent); }
 
-            .role-btn:hover {
-                border-color: var(--accent);
-            }
-
-        /* Tam Ekran Fotoğraf İnceleme */
         .lightbox {
             position: fixed;
             inset: 0;
@@ -501,17 +428,8 @@
             padding: 16px;
             cursor: zoom-out;
         }
-
-            .lightbox.open {
-                display: flex;
-            }
-
-            .lightbox img {
-                max-width: 100%;
-                max-height: 92vh;
-                border-radius: 12px;
-                object-fit: contain;
-            }
+        .lightbox.open { display: flex; }
+        .lightbox img { max-width: 100%; max-height: 92vh; border-radius: 12px; object-fit: contain; }
     </style>
 </head>
 <body>
@@ -519,61 +437,67 @@
     <header>
         <div class="header-inner">
             <div class="brand">
-                <h1>Senin İçin Küçük Bir Galeri</h1>
+                <h1 data-i18n="app_title">Senin İçin Küçük Bir Galeri</h1>
                 <div class="live-badge">
-                    <span class="live-dot"></span>
-                    <span>Anlık bağlantı aktif</span>
+                    <span class="live-dot connecting" id="liveDot"></span>
+                    <span id="liveText">Bağlanıyor...</span>
+                    <button class="icon-btn" id="refreshBtn" type="button" aria-label="Yenile">↻</button>
                 </div>
             </div>
-            <button class="user-pill" id="userBadge" onclick="openUserModal()">👤 Kimsin?</button>
+            <div class="header-right">
+                <button class="lang-btn" id="langBtn" type="button">TR</button>
+                <button class="user-pill" id="userBadge" type="button">👤</button>
+            </div>
         </div>
     </header>
 
     <main id="feed">
         <div class="empty-state" id="loadingState">
-            <h2>Galeri hazırlanıyor...</h2>
-            <p>Eserler ve notlar yükleniyor.</p>
+            <h2 data-i18n="loading_t">Galeri hazırlanıyor...</h2>
+            <p data-i18n="loading_p">Eserler ve notlar yükleniyor.</p>
         </div>
     </main>
+    <div class="version" id="versionTag">v3</div>
 
-    <button class="fab" onclick="openPostModal()">
+    <button class="fab" id="fabBtn" type="button">
         <span>＋</span>
-        <span>Anı / Müzik Ekle</span>
+        <span data-i18n="add_btn">Anı / Müzik Ekle</span>
     </button>
 
     <!-- Yeni Gönderi Modalı -->
     <div class="modal-backdrop" id="postModal">
         <div class="modal-sheet">
             <div class="modal-head">
-                <h2>Yeni Parça Paylaş</h2>
-                <button class="close-btn" onclick="closePostModal()">✕</button>
+                <h2 data-i18n="new_title">Yeni Parça Paylaş</h2>
+                <button class="close-btn" id="closePostBtn" type="button">✕</button>
             </div>
-            <form id="postForm" onsubmit="handleCreatePost(event)">
+            <form id="postForm">
                 <div class="field">
-                    <label>Fotoğraf Seç (Eser, manzara veya estetik bir an)</label>
-                    <div class="file-drop" onclick="document.getElementById('photoInput').click()">
-                        📷 Galeriden Seç veya Fotoğraf Çek
-                        <img id="previewImg" alt="Önizleme" />
+                    <label data-i18n="photo_label">Fotoğraf (isteğe bağlı)</label>
+                    <div class="file-drop" id="fileDrop">
+                        <span data-i18n="photo_pick">📷 Galeriden Seç veya Fotoğraf Çek</span>
+                        <img id="previewImg" alt="" />
                     </div>
-                    <input type="file" id="photoInput" accept="image/*" hidden required onchange="previewSelectedImage(event)" />
+                    <input type="file" id="photoInput" accept="image/*" hidden />
                 </div>
 
                 <div class="field">
-                    <label>Başlık / Eser Adı (İsteğe bağlı)</label>
-                    <input type="text" id="postTitle" placeholder="Örn: Ankara Resim ve Heykel Müzesi..." />
+                    <label data-i18n="title_label">Başlık / Eser Adı (İsteğe bağlı)</label>
+                    <input type="text" id="postTitle" data-i18n-ph="title_ph" placeholder="" />
                 </div>
 
                 <div class="field">
-                    <label>Notun / Hissettirdikleri</label>
-                    <textarea id="postNote" placeholder="Bunu görünce aklıma sen geldin çünkü..."></textarea>
+                    <label data-i18n="note_label">Notun / Hissettirdikleri</label>
+                    <textarea id="postNote" data-i18n-ph="note_ph" placeholder=""></textarea>
                 </div>
 
                 <div class="field">
-                    <label>Şarkı Linki (Spotify veya YouTube - İsteğe bağlı)</label>
-                    <input type="url" id="postMusic" placeholder="https://open.spotify.com/track/... veya YouTube linki" />
+                    <label data-i18n="music_label">Şarkı Linki (Spotify veya YouTube - İsteğe bağlı)</label>
+                    <input type="url" id="postMusic" data-i18n-ph="music_ph" placeholder="" />
                 </div>
 
-                <button type="submit" class="primary-btn" id="submitPostBtn">Paylaş ve Gönder</button>
+                <div class="form-error" id="postError"></div>
+                <button type="submit" class="primary-btn" id="submitPostBtn" data-i18n="submit">Paylaş ve Gönder</button>
             </form>
         </div>
     </div>
@@ -582,372 +506,650 @@
     <div class="modal-backdrop" id="userModal">
         <div class="modal-sheet">
             <div class="modal-head">
-                <h2>Bu galeriye kim olarak giriyorsun?</h2>
+                <h2 data-i18n="name_modal_title">Bu galeriye kim olarak giriyorsun?</h2>
             </div>
-            <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:14px;">
-                Yorumlarda ve paylaştığın kartlarda ismin görünecek. İstediğin zaman sağ üstten değiştirebilirsin.
+            <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:14px;" data-i18n="name_modal_p">
+                Yorumlarda ve paylaştığın kartlarda ismin görünecek.
             </p>
             <div class="role-grid">
-                <button type="button" class="role-btn" onclick="saveUserName('Mislina')">🎨 Mislina</button>
-                <button type="button" class="role-btn" onclick="saveUserName('Doğum Günü Kızı')">✨ Doğum Günü Kızı</button>
+                <button type="button" class="role-btn" data-role="Mislina">🎨 Mislina</button>
+                <button type="button" class="role-btn" data-role="Doğum Günü Kızı">✨ Doğum Günü Kızı</button>
             </div>
             <div class="field">
-                <label>Veya kendi ismini / lakabını yaz:</label>
+                <label data-i18n="custom_name_label">Veya kendi ismini / lakabını yaz:</label>
                 <div style="display:flex; gap:8px;">
-                    <input type="text" id="customNameInput" placeholder="İsmin..." />
-                    <button type="button" class="comment-send" style="border-radius:14px;" onclick="saveCustomName()">Kaydet</button>
+                    <input type="text" id="customNameInput" data-i18n-ph="custom_name_ph" placeholder="" />
+                    <button type="button" class="comment-send" style="border-radius:14px;" id="saveNameBtn" data-i18n="save">Kaydet</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Tam Ekran Görsel -->
-    <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
-        <img id="lightboxImg" src="" alt="Büyük görünüm" />
+    <div class="lightbox" id="lightbox">
+        <img id="lightboxImg" src="" alt="" />
     </div>
 
     <script>
-            // ==========================================
-            // 1. SUPABASE BİLGİLERİNİ BURAYA YAPIŞTIR
-            // ==========================================
-const SUPABASE_URL = 'https://sivhyowwlyouqnkoadph.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_ZzCWlSItbgyjmRJt7D05-Q_ufSRzlDR';
-            // ==========================================
+    (function () {
+        'use strict';
 
-            const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-            let currentUser = localStorage.getItem('gallery_user_name') || '';
+        // ==========================================
+        // SUPABASE BİLGİLERİ (DEĞİŞTİRME)
+        // ==========================================
+        const SUPABASE_URL = 'https://sivhyowwlyouqnkoadph.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_ZzCWlSItbgyjmRJt7D05-Q_ufSRzlDR';
+        // ==========================================
 
-            function updateUserBadge() {
-              const badge = document.getElementById('userBadge');
-              badge.textContent = currentUser ? `👤 ${currentUser}` : '👤 İsim Seç';
+        const APP_VERSION = 'v3 · 20.12.2026';
+
+        // ---------- Güvenli localStorage ----------
+        function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* yok say */ } }
+
+        // ---------- Çoklu dil ----------
+        const LANGS = {
+            tr: {
+                app_title: 'Senin İçin Küçük Bir Galeri',
+                live_on: 'Anlık bağlantı aktif',
+                live_off: 'Bağlantı koptu, yeniden deneniyor',
+                live_connecting: 'Bağlanıyor...',
+                refresh: 'Yenile',
+                pick_name: '👤 İsim Seç',
+                loading_t: 'Galeri hazırlanıyor...',
+                loading_p: 'Eserler ve notlar yükleniyor.',
+                empty_t: 'İlk eseri bekliyor...',
+                empty_p: 'Sağ alttaki “Anı / Müzik Ekle” butonuna basarak ilk fotoğrafı ve şarkıyı gönderebilirsin.',
+                add_btn: 'Anı / Müzik Ekle',
+                new_title: 'Yeni Parça Paylaş',
+                photo_label: 'Fotoğraf (isteğe bağlı: sadece şarkı da paylaşabilirsin)',
+                photo_pick: '📷 Galeriden Seç veya Fotoğraf Çek',
+                title_label: 'Başlık / Eser Adı (İsteğe bağlı)',
+                title_ph: 'Örn: Ankara Resim ve Heykel Müzesi...',
+                note_label: 'Notun / Hissettirdikleri',
+                note_ph: 'Bunu görünce aklıma sen geldin çünkü...',
+                music_label: 'Şarkı Linki (Spotify veya YouTube - İsteğe bağlı)',
+                music_ph: 'https://open.spotify.com/track/... veya YouTube linki',
+                submit: 'Paylaş ve Gönder',
+                submitting: 'Yükleniyor...',
+                name_modal_title: 'Bu galeriye kim olarak giriyorsun?',
+                name_modal_p: 'Yorumlarda ve paylaştığın kartlarda ismin görünecek. İstediğin zaman sağ üstten değiştirebilirsin.',
+                custom_name_label: 'Veya kendi ismini / lakabını yaz:',
+                custom_name_ph: 'İsmin...',
+                save: 'Kaydet',
+                comments_h: 'Sohbet & Yorumlar',
+                comment_ph: 'Bu eser hakkında bir şey yaz...',
+                send: 'Gönder',
+                del: 'Sil',
+                del_post_confirm: 'Bu paylaşım ve altındaki tüm yorumlar silinsin mi?',
+                del_comment_confirm: 'Bu yorum silinsin mi?',
+                err_conn_t: 'Bağlantı Hatası',
+                err_lib: 'Gerekli kütüphane yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.',
+                retry: 'Tekrar Dene',
+                err_network: 'İnternet bağlantısı kurulamadı. Bağlantını kontrol edip tekrar dene.',
+                err_upload: 'Yükleme sırasında bir sorun oluştu: ',
+                err_comment: 'Yorum gönderilemedi: ',
+                err_delete: 'Silinemedi: ',
+                err_empty: 'Lütfen bir fotoğraf, not veya şarkı linki ekle.',
+                err_compress: 'Fotoğraf hazırlanamadı. Başka bir fotoğraf dene.',
+                music_listen: '🎵 Şarkıyı Dinle ↗',
+                default_alt: 'Paylaşılan anı',
+                big_view: 'Büyük görünüm'
+            },
+            az: {
+                app_title: 'Sənin Üçün Kiçik Bir Qalereya',
+                live_on: 'Canlı bağlantı aktivdir',
+                live_off: 'Bağlantı kəsildi, yenidən cəhd edilir',
+                live_connecting: 'Qoşulur...',
+                refresh: 'Yenilə',
+                pick_name: '👤 Ad Seç',
+                loading_t: 'Qalereya hazırlanır...',
+                loading_p: 'Əsərlər və qeydlər yüklənir.',
+                empty_t: 'İlk əsəri gözləyir...',
+                empty_p: 'Sağ alt küncdəki “Xatirə / Musiqi əlavə et” düyməsinə basıb ilk şəkli və mahnını göndərə bilərsən.',
+                add_btn: 'Xatirə / Musiqi əlavə et',
+                new_title: 'Yeni Paylaşım',
+                photo_label: 'Şəkil (könüllü: yalnız mahnı da paylaşa bilərsən)',
+                photo_pick: '📷 Qalereyadan seç və ya şəkil çək',
+                title_label: 'Başlıq / Əsərin adı (könüllü)',
+                title_ph: 'Məs: Ankara Rəsm və Heykəltəraşlıq Muzeyi...',
+                note_label: 'Qeydin / Hiss etdiklərin',
+                note_ph: 'Bunu görəndə yadıma sən düşdün, çünki...',
+                music_label: 'Mahnı linki (Spotify və ya YouTube - könüllü)',
+                music_ph: 'https://open.spotify.com/track/... və ya YouTube linki',
+                submit: 'Paylaş və Göndər',
+                submitting: 'Yüklənir...',
+                name_modal_title: 'Bu qalereyaya kim kimi daxil olursan?',
+                name_modal_p: 'Şərhlərdə və paylaşdığın kartlarda adın görünəcək. İstədiyin vaxt sağ yuxarıdan dəyişə bilərsən.',
+                custom_name_label: 'Və ya öz adını / ləqəbini yaz:',
+                custom_name_ph: 'Adın...',
+                save: 'Yadda saxla',
+                comments_h: 'Söhbət & Şərhlər',
+                comment_ph: 'Bu əsər haqqında nəsə yaz...',
+                send: 'Göndər',
+                del: 'Sil',
+                del_post_confirm: 'Bu paylaşım və altındakı bütün şərhlər silinsin?',
+                del_comment_confirm: 'Bu şərh silinsin?',
+                err_conn_t: 'Bağlantı xətası',
+                err_lib: 'Lazımi kitabxana yüklənmədi. İnternet bağlantını yoxlayıb yenidən cəhd et.',
+                retry: 'Yenidən cəhd et',
+                err_network: 'İnternet bağlantısı qurulmadı. Bağlantını yoxlayıb yenidən cəhd et.',
+                err_upload: 'Yükləmə zamanı problem yarandı: ',
+                err_comment: 'Şərh göndərilmədi: ',
+                err_delete: 'Silinmədi: ',
+                err_empty: 'Zəhmət olmasa şəkil, qeyd və ya mahnı linki əlavə et.',
+                err_compress: 'Şəkil hazırlanmadı. Başqa şəkil yoxla.',
+                music_listen: '🎵 Mahnıya qulaq as ↗',
+                default_alt: 'Paylaşılan xatirə',
+                big_view: 'Böyük görünüş'
+            },
+            en: {
+                app_title: 'A Little Gallery For You',
+                live_on: 'Live connection active',
+                live_off: 'Connection lost, retrying',
+                live_connecting: 'Connecting...',
+                refresh: 'Refresh',
+                pick_name: '👤 Pick a name',
+                loading_t: 'Preparing the gallery...',
+                loading_p: 'Loading artworks and notes.',
+                empty_t: 'Waiting for the first piece...',
+                empty_p: 'Tap “Add Memory / Music” at the bottom right to send the first photo and song.',
+                add_btn: 'Add Memory / Music',
+                new_title: 'Share Something New',
+                photo_label: 'Photo (optional: you can share just a song)',
+                photo_pick: '📷 Choose from gallery or take a photo',
+                title_label: 'Title / Artwork name (optional)',
+                title_ph: 'e.g. Ankara Museum of Painting and Sculpture...',
+                note_label: 'Your note / What it made you feel',
+                note_ph: 'This reminded me of you because...',
+                music_label: 'Song link (Spotify or YouTube - optional)',
+                music_ph: 'https://open.spotify.com/track/... or a YouTube link',
+                submit: 'Share & Send',
+                submitting: 'Uploading...',
+                name_modal_title: 'Who is entering this gallery?',
+                name_modal_p: 'Your name will appear in comments and on the cards you share. You can change it anytime from the top right.',
+                custom_name_label: 'Or type your own name / nickname:',
+                custom_name_ph: 'Your name...',
+                save: 'Save',
+                comments_h: 'Chat & Comments',
+                comment_ph: 'Write something about this piece...',
+                send: 'Send',
+                del: 'Delete',
+                del_post_confirm: 'Delete this post and all its comments?',
+                del_comment_confirm: 'Delete this comment?',
+                err_conn_t: 'Connection Error',
+                err_lib: 'A required library failed to load. Check your connection and try again.',
+                retry: 'Try Again',
+                err_network: 'Could not reach the internet. Check your connection and try again.',
+                err_upload: 'Something went wrong while uploading: ',
+                err_comment: 'Comment could not be sent: ',
+                err_delete: 'Could not delete: ',
+                err_empty: 'Please add a photo, a note or a song link.',
+                err_compress: 'Could not prepare the photo. Try another one.',
+                music_listen: '🎵 Listen to the song ↗',
+                default_alt: 'Shared memory',
+                big_view: 'Full view'
             }
+        };
+        const LOCALES = { tr: 'tr-TR', az: 'az-AZ', en: 'en-GB' };
+        const LANG_ORDER = ['tr', 'az', 'en'];
 
-            function openUserModal() {
-              document.getElementById('customNameInput').value = currentUser;
-              document.getElementById('userModal').classList.add('open');
-            }
+        let lang = lsGet('gallery_lang');
+        if (!LANGS[lang]) lang = 'tr';
 
-            function saveUserName(name) {
-              currentUser = name.trim();
-              localStorage.setItem('gallery_user_name', currentUser);
-              updateUserBadge();
-              document.getElementById('userModal').classList.remove('open');
-              loadAllPosts();
-            }
+        function t(key) {
+            return (LANGS[lang] && LANGS[lang][key]) || LANGS.tr[key] || key;
+        }
 
-            function saveCustomName() {
-              const val = document.getElementById('customNameInput').value.trim();
-              if (val) saveUserName(val);
-            }
+        // ---------- Yardımcılar ----------
+        const $ = (id) => document.getElementById(id);
 
-            function openPostModal() {
-              if (!currentUser) {
-                openUserModal();
-                return;
-              }
-              document.getElementById('postModal').classList.add('open');
-            }
-
-            function closePostModal() {
-              document.getElementById('postModal').classList.remove('open');
-            }
-
-            function previewSelectedImage(e) {
-              const file = e.target.files[0];
-              if (!file) return;
-              const img = document.getElementById('previewImg');
-              img.src = URL.createObjectURL(file);
-              img.style.display = 'block';
-            }
-
-            function escapeHtml(str) {
-              if (!str) return '';
-              return str
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDate(isoStr) {
+            const d = new Date(isoStr);
+            return d.toLocaleDateString(LOCALES[lang], {
+                day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function friendlyError(err) {
+            const msg = (err && err.message) ? err.message : String(err);
+            if (/failed to fetch|networkerror|load failed/i.test(msg)) return t('err_network');
+            return msg;
+        }
+
+        function applyLang() {
+            document.documentElement.lang = lang;
+            document.title = t('app_title');
+            document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+            document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+            $('langBtn').textContent = lang.toUpperCase();
+            $('refreshBtn').setAttribute('aria-label', t('refresh'));
+            $('refreshBtn').title = t('refresh');
+            $('lightboxImg').alt = t('big_view');
+            $('versionTag').textContent = APP_VERSION;
+            updateUserBadge();
+            setConn(connState);
+        }
+
+        // ---------- Kütüphane kontrolü ----------
+        if (!window.supabase || !window.supabase.createClient) {
+            applyLang();
+            $('feed').innerHTML =
+                '<div class="empty-state"><h2>' + escapeHtml(t('err_conn_t')) + '</h2><p>' +
+                escapeHtml(t('err_lib')) + '</p><button class="comment-send" style="padding:10px 18px" onclick="location.reload()">' +
+                escapeHtml(t('retry')) + '</button></div>';
+            return;
+        }
+
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let currentUser = lsGet('gallery_user_name') || '';
+        let connState = 'connecting';
+        let channel = null;
+        let hasSubscribedOnce = false;
+
+        // ---------- Bağlantı göstergesi ----------
+        function setConn(state) {
+            connState = state;
+            const dot = $('liveDot');
+            dot.className = 'live-dot' + (state === 'on' ? '' : (state === 'off' ? ' off' : ' connecting'));
+            $('liveText').textContent = t('live_' + (state === 'on' ? 'on' : state === 'off' ? 'off' : 'connecting'));
+        }
+
+        // ---------- Kullanıcı ----------
+        function updateUserBadge() {
+            $('userBadge').textContent = currentUser ? ('👤 ' + currentUser) : t('pick_name');
+        }
+
+        function openUserModal() {
+            $('customNameInput').value = currentUser;
+            $('userModal').classList.add('open');
+        }
+
+        function saveUserName(name) {
+            currentUser = name.trim();
+            lsSet('gallery_user_name', currentUser);
+            updateUserBadge();
+            $('userModal').classList.remove('open');
+            loadAllPosts();
+        }
+
+        function openPostModal() {
+            if (!currentUser) { openUserModal(); return; }
+            showPostError('');
+            $('postModal').classList.add('open');
+        }
+        function closePostModal() { $('postModal').classList.remove('open'); }
+
+        function showPostError(msg) {
+            const el = $('postError');
+            el.textContent = msg;
+            el.style.display = msg ? 'block' : 'none';
+        }
+
+        // ---------- Müzik gömme ----------
+        function buildMusicEmbed(url) {
+            if (!url) return '';
+            const cleanUrl = url.trim();
+
+            const spMatch = cleanUrl.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
+            if (spMatch) {
+                return '<div class="music-box"><iframe src="https://open.spotify.com/embed/' + spMatch[1] + '/' + spMatch[2] +
+                    '?utm_source=generator" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>';
             }
 
-            function formatDate(isoStr) {
-              const d = new Date(isoStr);
-              return d.toLocaleDateString('tr-TR', {
-                day: 'numeric',
-                month: 'short',
-                hour: '2-digit',
-                minute: '2-digit'
-              });
+            const ytMatch = cleanUrl.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            if (ytMatch) {
+                return '<div class="music-box"><iframe src="https://www.youtube.com/embed/' + ytMatch[1] +
+                    '" height="200" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
             }
 
-            function buildMusicEmbed(url) {
-              if (!url) return '';
-              const cleanUrl = url.trim();
+            // Yalnızca http/https linklerine izin ver
+            if (!/^https?:\/\//i.test(cleanUrl)) return '';
+            return '<div class="music-box"><a class="music-link-btn" href="' + escapeHtml(cleanUrl) +
+                '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t('music_listen')) + '</a></div>';
+        }
 
-              // Spotify ayrıştırıcı
-              const spMatch = cleanUrl.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
-              if (spMatch) {
-                const type = spMatch[1];
-                const id = spMatch[2];
-                return `
-                  <div class="music-box">
-                    <iframe src="https://open.spotify.com/embed/${type}/${id}?utm_source=generator" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-                  </div>`;
-              }
+        // ---------- Render ----------
+        function fileNameFromUrl(url) {
+            if (!url) return '';
+            const m = url.match(/\/gallery\/([^?#]+)/);
+            return m ? decodeURIComponent(m[1]) : '';
+        }
 
-              // YouTube ayrıştırıcı
-              const ytMatch = cleanUrl.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-              if (ytMatch) {
-                const id = ytMatch[1];
-                return `
-                  <div class="music-box">
-                    <iframe src="https://www.youtube.com/embed/${id}" height="200" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-                  </div>`;
-              }
+        function renderCommentHtml(c) {
+            const isMine = currentUser && c.sender === currentUser;
+            return '<div class="comment-bubble' + (isMine ? ' mine' : '') + '" id="comment-' + escapeHtml(c.id) + '">' +
+                '<div class="comment-top"><span class="comment-sender">' + escapeHtml(c.sender) + '</span>' +
+                '<span>' + escapeHtml(formatDate(c.created_at)) +
+                (isMine ? ' <button type="button" class="del-btn" data-del-comment="' + escapeHtml(c.id) + '" title="' + escapeHtml(t('del')) + '">✕</button>' : '') +
+                '</span></div>' +
+                '<div>' + escapeHtml(c.message) + '</div></div>';
+        }
 
-              // Diğer müzik linkleri
-              return `
-                <div class="music-box">
-                  <a class="music-link-btn" href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener">🎵 Şarkıyı Dinle ↗</a>
-                </div>`;
+        function renderPostCard(post, comments) {
+            const sorted = [...(comments || [])].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+            const isMine = currentUser && post.added_by === currentUser;
+            const imgBlock = post.image_url
+                ? '<div class="card-img-wrap" data-lightbox="' + escapeHtml(post.image_url) + '">' +
+                  '<img class="card-img" src="' + escapeHtml(post.image_url) + '" alt="' + escapeHtml(post.title || t('default_alt')) + '" loading="lazy" /></div>'
+                : '';
+
+            return '<article class="card" id="post-' + escapeHtml(post.id) + '" data-file="' + escapeHtml(fileNameFromUrl(post.image_url)) + '">' +
+                '<div class="card-meta"><span class="author-tag">' + escapeHtml(post.added_by) + '</span>' +
+                '<span class="right"><span>' + escapeHtml(formatDate(post.created_at)) + '</span>' +
+                (isMine ? '<button type="button" class="del-btn" data-del-post="' + escapeHtml(post.id) + '">🗑 ' + escapeHtml(t('del')) + '</button>' : '') +
+                '</span></div>' +
+                imgBlock +
+                '<div class="card-body">' +
+                (post.title ? '<h2 class="card-title">' + escapeHtml(post.title) + '</h2>' : '') +
+                (post.note ? '<p class="card-note">' + escapeHtml(post.note) + '</p>' : '') +
+                buildMusicEmbed(post.music_url) +
+                '</div>' +
+                '<div class="comments-section"><div class="comments-header">' + escapeHtml(t('comments_h')) + '</div>' +
+                '<div class="comments-list" id="comments-' + escapeHtml(post.id) + '">' + sorted.map(renderCommentHtml).join('') + '</div>' +
+                '<form class="comment-form" data-post-id="' + escapeHtml(post.id) + '">' +
+                '<input class="comment-input" type="text" id="input-' + escapeHtml(post.id) + '" placeholder="' + escapeHtml(t('comment_ph')) + '" required />' +
+                '<button class="comment-send" type="submit">' + escapeHtml(t('send')) + '</button></form></div>' +
+                '</article>';
+        }
+
+        function renderEmpty() {
+            $('feed').innerHTML =
+                '<div class="empty-state" id="emptyPlaceholder"><h2>' + escapeHtml(t('empty_t')) + '</h2><p>' + escapeHtml(t('empty_p')) + '</p></div>';
+        }
+
+        function renderError(msg) {
+            $('feed').innerHTML =
+                '<div class="empty-state"><h2>' + escapeHtml(t('err_conn_t')) + '</h2><p>' + escapeHtml(msg) + '</p>' +
+                '<button class="comment-send" style="padding:10px 18px" data-retry="1">' + escapeHtml(t('retry')) + '</button></div>';
+        }
+
+        function openLightbox(src) {
+            $('lightboxImg').src = src;
+            $('lightbox').classList.add('open');
+        }
+
+        // ---------- Veri yükleme ----------
+        async function loadAllPosts() {
+            try {
+                const { data: posts, error } = await db
+                    .from('posts')
+                    .select('*, comments(*)')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                if (!posts || posts.length === 0) { renderEmpty(); return; }
+                $('feed').innerHTML = posts.map((p) => renderPostCard(p, p.comments || [])).join('');
+            } catch (err) {
+                renderError(friendlyError(err));
             }
+        }
 
-            function renderCommentHtml(c) {
-              const isMine = currentUser && c.sender === currentUser;
-              return `
-                <div class="comment-bubble ${isMine ? 'mine' : ''}" id="comment-${c.id}">
-                  <div class="comment-top">
-                    <span class="comment-sender">${escapeHtml(c.sender)}</span>
-                    <span>${formatDate(c.created_at)}</span>
-                  </div>
-                  <div>${escapeHtml(c.message)}</div>
-                </div>`;
-            }
-
-            function renderPostCard(post, comments = []) {
-              const sortedComments = [...comments].sort(
-                (a, b) => new Date(a.created_at) - new Date(b.created_at)
-              );
-
-              return `
-                <article class="card" id="post-${post.id}">
-                  <div class="card-meta">
-                    <span class="author-tag">${escapeHtml(post.added_by)}</span>
-                    <span>${formatDate(post.created_at)}</span>
-                  </div>
-                  <div class="card-img-wrap" onclick="openLightbox('${escapeHtml(post.image_url)}')">
-                    <img class="card-img" src="${escapeHtml(post.image_url)}" alt="${escapeHtml(post.title || 'Sanat eseri')}" loading="lazy" />
-                  </div>
-                  <div class="card-body">
-                    ${post.title ? `<h2 class="card-title">${escapeHtml(post.title)}</h2>` : ''}
-                    ${post.note ? `<p class="card-note">${escapeHtml(post.note)}</p>` : ''}
-                    ${buildMusicEmbed(post.music_url)}
-                  </div>
-                  <div class="comments-section">
-                    <div class="comments-header">Sohbet & Yorumlar</div>
-                    <div class="comments-list" id="comments-${post.id}">
-                      ${sortedComments.map(renderCommentHtml).join('')}
-                    </div>
-                    <form class="comment-form" onsubmit="handleSendComment(event, '${post.id}')">
-                      <input class="comment-input" type="text" id="input-${post.id}" placeholder="Bu eser hakkında bir şey yaz..." required />
-                      <button class="comment-send" type="submit">Gönder</button>
-                    </form>
-                  </div>
-                </article>`;
-            }
-
-            function openLightbox(src) {
-              document.getElementById('lightboxImg').src = src;
-              document.getElementById('lightbox').classList.add('open');
-            }
-
-            async function loadAllPosts() {
-              const feed = document.getElementById('feed');
-
-              if (SUPABASE_URL.includes('BURAYA_PROJECT_URL')) {
-                feed.innerHTML = `
-                  <div class="empty-state">
-                    <h2>Son Bir Adım Kaldı</h2>
-                    <p>index.html dosyasındaki SUPABASE_URL ve SUPABASE_KEY alanlarına kendi proje anahtarlarını yapıştırdığında galeri aktif olacak.</p>
-                  </div>`;
-                return;
-              }
-
-              const { data: posts, error } = await db
-                .from('posts')
-                .select('*, comments(*)')
-                .order('created_at', { ascending: false });
-
-              if (error) {
-                feed.innerHTML = `<div class="empty-state"><h2>Bağlantı Hatası</h2><p>${escapeHtml(error.message)}</p></div>`;
-                return;
-              }
-
-              if (!posts || posts.length === 0) {
-                feed.innerHTML = `
-                  <div class="empty-state" id="emptyPlaceholder">
-                    <h2>İlk eseri bekliyor...</h2>
-                    <p>Sağ alttaki <strong>+ Anı / Müzik Ekle</strong> butonuna basarak ilk fotoğrafı ve şarkıyı gönderebilirsin.</p>
-                  </div>`;
-                return;
-              }
-
-              feed.innerHTML = posts.map(p => renderPostCard(p, p.comments || [])).join('');
-            }
-
-            // Fotoğrafı sunucuya göndermeden önce mobil hıza uygun şekilde küçültür
-            function compressImage(file, maxSize = 1280, quality = 0.82) {
-              return new Promise((resolve, reject) => {
+        // ---------- Fotoğraf sıkıştırma ----------
+        function compressImage(file, maxSize, quality) {
+            maxSize = maxSize || 1280;
+            quality = quality || 0.82;
+            return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = (ev) => {
-                  const img = new Image();
-                  img.onload = () => {
-                    let { width, height } = img;
-                    if (width > maxSize || height > maxSize) {
-                      if (width > height) {
-                        height = Math.round((height * maxSize) / width);
-                        width = maxSize;
-                      } else {
-                        width = Math.round((width * maxSize) / height);
-                        height = maxSize;
-                      }
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    canvas.toBlob(
-                      (blob) => (blob ? resolve(blob) : reject(new Error('Görsel sıkıştırılamadı'))),
-                      'image/jpeg',
-                      quality
-                    );
-                  };
-                  img.onerror = reject;
-                  img.src = ev.target.result;
+                    const img = new Image();
+                    img.onload = () => {
+                        let width = img.width, height = img.height;
+                        if (width > maxSize || height > maxSize) {
+                            if (width > height) { height = Math.round((height * maxSize) / width); width = maxSize; }
+                            else { width = Math.round((width * maxSize) / height); height = maxSize; }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(t('err_compress')))), 'image/jpeg', quality);
+                    };
+                    img.onerror = () => reject(new Error(t('err_compress')));
+                    img.src = ev.target.result;
                 };
-                reader.onerror = reject;
+                reader.onerror = () => reject(new Error(t('err_compress')));
                 reader.readAsDataURL(file);
-              });
+            });
+        }
+
+        // ---------- Gönderi oluşturma ----------
+        async function handleCreatePost(e) {
+            e.preventDefault();
+            showPostError('');
+
+            const btn = $('submitPostBtn');
+            const file = $('photoInput').files[0];
+            const title = $('postTitle').value.trim();
+            const note = $('postNote').value.trim();
+            const musicUrl = $('postMusic').value.trim();
+
+            if (!file && !title && !note && !musicUrl) {
+                showPostError(t('err_empty'));
+                return;
             }
 
-            async function handleCreatePost(e) {
-              e.preventDefault();
-              const btn = document.getElementById('submitPostBtn');
-              const fileInput = document.getElementById('photoInput');
-              const file = fileInput.files[0];
-              if (!file) return;
+            btn.disabled = true;
+            btn.textContent = t('submitting');
 
-              btn.disabled = true;
-              btn.textContent = 'Fotoğraf hazırlanıyor ve yükleniyor...';
+            let uploadedName = '';
+            try {
+                let imageUrl = '';
+                if (file) {
+                    const blob = await compressImage(file);
+                    uploadedName = Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.jpg';
+                    const { error: uploadError } = await db.storage
+                        .from('gallery')
+                        .upload(uploadedName, blob, { contentType: 'image/jpeg' });
+                    if (uploadError) throw uploadError;
+                    imageUrl = db.storage.from('gallery').getPublicUrl(uploadedName).data.publicUrl;
+                }
 
-              try {
-                const compressedBlob = await compressImage(file);
-                const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
-
-                const { error: uploadError } = await db.storage
-                  .from('gallery')
-                  .upload(fileName, compressedBlob, { contentType: 'image/jpeg' });
-
-                if (uploadError) throw uploadError;
-
-                const { data: pubData } = db.storage.from('gallery').getPublicUrl(fileName);
-
-                const title = document.getElementById('postTitle').value.trim();
-                const note = document.getElementById('postNote').value.trim();
-                const musicUrl = document.getElementById('postMusic').value.trim();
-
+                // image_url sütunu NOT NULL olduğu için fotoğrafsız gönderilerde boş metin kullanılır
                 const { data: inserted, error: insertError } = await db
-                  .from('posts')
-                  .insert({
-                    image_url: pubData.publicUrl,
-                    title: title || null,
-                    note: note || null,
-                    music_url: musicUrl || null,
-                    added_by: currentUser
-                  })
-                  .select()
-                  .single();
+                    .from('posts')
+                    .insert({
+                        image_url: imageUrl,
+                        title: title || null,
+                        note: note || null,
+                        music_url: musicUrl || null,
+                        added_by: currentUser
+                    })
+                    .select()
+                    .single();
 
-                if (insertError) throw insertError;
+                if (insertError) {
+                    // Yetim kalan dosyayı temizlemeyi dene
+                    if (uploadedName) { try { await db.storage.from('gallery').remove([uploadedName]); } catch (x) { /* yok say */ } }
+                    throw insertError;
+                }
 
                 prependPostIfNew(inserted);
-                document.getElementById('postForm').reset();
-                document.getElementById('previewImg').style.display = 'none';
+                $('postForm').reset();
+                $('previewImg').style.display = 'none';
                 closePostModal();
-              } catch (err) {
-                alert('Yükleme sırasında bir sorun oluştu: ' + err.message);
-              } finally {
+            } catch (err) {
+                showPostError(t('err_upload') + friendlyError(err));
+            } finally {
                 btn.disabled = false;
-                btn.textContent = 'Paylaş ve Gönder';
-              }
+                btn.textContent = t('submit');
             }
+        }
 
-            async function handleSendComment(e, postId) {
-              e.preventDefault();
-              if (!currentUser) {
-                openUserModal();
-                return;
-              }
+        // ---------- Yorum gönderme ----------
+        async function handleSendComment(form) {
+            if (!currentUser) { openUserModal(); return; }
 
-              const input = document.getElementById(`input-${postId}`);
-              const text = input.value.trim();
-              if (!text) return;
+            const postId = form.dataset.postId;
+            const input = form.querySelector('input');
+            const text = input.value.trim();
+            if (!text) return;
 
-              input.value = '';
+            input.value = '';
 
-              const { data: inserted, error } = await db
+            const { data: inserted, error } = await db
                 .from('comments')
-                .insert({
-                  post_id: postId,
-                  sender: currentUser,
-                  message: text
-                })
+                .insert({ post_id: postId, sender: currentUser, message: text })
                 .select()
                 .single();
 
-              if (error) {
-                alert('Yorum gönderilemedi: ' + error.message);
+            if (error) {
+                input.value = text; // yazılan metin kaybolmasın
+                alert(t('err_comment') + friendlyError(error));
                 return;
-              }
-
-              appendCommentIfNew(inserted);
             }
+            appendCommentIfNew(inserted);
+        }
 
-            function prependPostIfNew(post) {
-              if (document.getElementById(`post-${post.id}`)) return;
-              const placeholder = document.getElementById('emptyPlaceholder');
-              if (placeholder) placeholder.remove();
-              const feed = document.getElementById('feed');
-              feed.insertAdjacentHTML('afterbegin', renderPostCard(post, []));
+        // ---------- Silme ----------
+        async function deletePost(id) {
+            if (!confirm(t('del_post_confirm'))) return;
+            const card = $('post-' + id);
+            const fileName = card ? card.dataset.file : '';
+
+            const { data, error } = await db.from('posts').delete().eq('id', id).select();
+            if (error || !data || data.length === 0) {
+                alert(t('err_delete') + (error ? friendlyError(error) : '—'));
+                return;
             }
+            if (fileName) { try { await db.storage.from('gallery').remove([fileName]); } catch (x) { /* yok say */ } }
+            removePostFromDom(id);
+        }
 
-            function appendCommentIfNew(comment) {
-              if (document.getElementById(`comment-${comment.id}`)) return;
-              const container = document.getElementById(`comments-${comment.post_id}`);
-              if (container) {
-                container.insertAdjacentHTML('beforeend', renderCommentHtml(comment));
-              }
+        async function deleteComment(id) {
+            if (!confirm(t('del_comment_confirm'))) return;
+            const { data, error } = await db.from('comments').delete().eq('id', id).select();
+            if (error || !data || data.length === 0) {
+                alert(t('err_delete') + (error ? friendlyError(error) : '—'));
+                return;
             }
+            removeCommentFromDom(id);
+        }
 
-            // Canlı senkronizasyon (Sayfa yenilemeden anında ekrana düşme)
-            function subscribeRealtime() {
-              if (SUPABASE_URL.includes('BURAYA_PROJECT_URL')) return;
+        function removePostFromDom(id) {
+            const el = $('post-' + id);
+            if (el) el.remove();
+            if (!document.querySelector('#feed .card')) renderEmpty();
+        }
+        function removeCommentFromDom(id) {
+            const el = $('comment-' + id);
+            if (el) el.remove();
+        }
 
-              db.channel('gallery-live')
-                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, (payload) => {
-                  prependPostIfNew(payload.new);
-                })
-                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments' }, (payload) => {
-                  appendCommentIfNew(payload.new);
-                })
-                .subscribe();
-            }
+        // ---------- Canlı ekleme ----------
+        function prependPostIfNew(post) {
+            if ($('post-' + post.id)) return;
+            const placeholder = $('emptyPlaceholder') || $('loadingState');
+            if (placeholder) placeholder.remove();
+            $('feed').insertAdjacentHTML('afterbegin', renderPostCard(post, []));
+        }
 
-            // Başlangıç
-            updateUserBadge();
-            if (!currentUser) openUserModal();
+        function appendCommentIfNew(comment) {
+            if ($('comment-' + comment.id)) return;
+            const container = $('comments-' + comment.post_id);
+            if (container) container.insertAdjacentHTML('beforeend', renderCommentHtml(comment));
+        }
+
+        // ---------- Realtime ----------
+        function subscribeRealtime() {
+            if (channel) { try { db.removeChannel(channel); } catch (x) { /* yok say */ } }
+            setConn('connecting');
+
+            channel = db.channel('gallery-live')
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, (p) => prependPostIfNew(p.new))
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments' }, (p) => appendCommentIfNew(p.new))
+                .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'posts' }, (p) => { if (p.old && p.old.id) removePostFromDom(p.old.id); })
+                .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'comments' }, (p) => { if (p.old && p.old.id) removeCommentFromDom(p.old.id); })
+                .subscribe((status) => {
+                    if (status === 'SUBSCRIBED') {
+                        setConn('on');
+                        // Bağlantı koptuktan sonra geri geldiyse kaçan içerikleri getir
+                        if (hasSubscribedOnce) loadAllPosts();
+                        hasSubscribedOnce = true;
+                    } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                        setConn('off');
+                    }
+                });
+        }
+
+        // ---------- Olay dinleyicileri ----------
+        $('feed').addEventListener('click', (e) => {
+            const lb = e.target.closest('[data-lightbox]');
+            if (lb) { openLightbox(lb.dataset.lightbox); return; }
+            const dp = e.target.closest('[data-del-post]');
+            if (dp) { deletePost(dp.dataset.delPost); return; }
+            const dc = e.target.closest('[data-del-comment]');
+            if (dc) { deleteComment(dc.dataset.delComment); return; }
+            if (e.target.closest('[data-retry]')) { loadAllPosts(); subscribeRealtime(); }
+        });
+
+        $('feed').addEventListener('submit', (e) => {
+            const form = e.target.closest('form[data-post-id]');
+            if (form) { e.preventDefault(); handleSendComment(form); }
+        });
+
+        $('postForm').addEventListener('submit', handleCreatePost);
+        $('fabBtn').addEventListener('click', openPostModal);
+        $('closePostBtn').addEventListener('click', closePostModal);
+        $('userBadge').addEventListener('click', openUserModal);
+        $('lightbox').addEventListener('click', () => $('lightbox').classList.remove('open'));
+
+        $('fileDrop').addEventListener('click', () => $('photoInput').click());
+        $('photoInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            const img = $('previewImg');
+            if (!file) { img.style.display = 'none'; return; }
+            img.src = URL.createObjectURL(file);
+            img.style.display = 'block';
+        });
+
+        document.querySelectorAll('[data-role]').forEach((b) => {
+            b.addEventListener('click', () => saveUserName(b.dataset.role));
+        });
+        $('saveNameBtn').addEventListener('click', () => {
+            const val = $('customNameInput').value.trim();
+            if (val) saveUserName(val);
+        });
+
+        $('langBtn').addEventListener('click', () => {
+            lang = LANG_ORDER[(LANG_ORDER.indexOf(lang) + 1) % LANG_ORDER.length];
+            lsSet('gallery_lang', lang);
+            applyLang();
             loadAllPosts();
-            subscribeRealtime();
+        });
+
+        $('refreshBtn').addEventListener('click', () => {
+            loadAllPosts();
+            if (connState !== 'on') subscribeRealtime();
+        });
+
+        // Sekme yeniden görünür olduğunda / internet geri geldiğinde tazele
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                loadAllPosts();
+                if (connState !== 'on') subscribeRealtime();
+            }
+        });
+        window.addEventListener('online', () => { loadAllPosts(); subscribeRealtime(); });
+        window.addEventListener('offline', () => setConn('off'));
+
+        // ---------- Başlangıç ----------
+        applyLang();
+        if (!currentUser) openUserModal();
+        loadAllPosts();
+        subscribeRealtime();
+    })();
     </script>
 </body>
 </html>
